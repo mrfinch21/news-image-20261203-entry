@@ -26,7 +26,12 @@ const sha = (p: string): string => createHash('sha256').update(readFileSync(p)).
 const fromHash = sha(source);
 const toHash = sha(target);
 if (fromHash !== toHash) throw new Error(`main.ts: copy mismatch: ${source} != ${target}`);
-console.log(`main.ts: wrote ${target} (${readFileSync(target).length} bytes, sha256 ${toHash})`);
+const targetBytes = readFileSync(target);
+const dims = pngDims(targetBytes.subarray(0, 24));
+console.log(
+  `main.ts: wrote ${target} (${targetBytes.length} bytes, ` +
+    `${dims ? `${dims.width}x${dims.height}` : 'unknown size'}, sha256 ${toHash})`,
+);
 
 // The gate's limits (reference/gate.json): at most 1 MiB and 1024 by 1024.
 // The gate, not this program, refuses a picture past them; this check only
